@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ferry Booking - Andhra Express</title>
+  <style>
+    body { font-family: Arial; background: #f3f4f6; padding: 20px; }
+    h1 { text-align: center; color: green; font-size: 28px; }
+    .card { background: white; padding: 15px; margin: 10px; border-radius: 8px; box-shadow: 0 2px 5px gray; }
+    button { background: blue; color: white; padding: 8px 12px; border: none; border-radius: 5px; cursor: pointer; }
+    .admin-btn { background: #333; display: block; margin: 20px auto; }
+    .green { color: green; } .red { color: red; }
+    #bookBox { background: white; padding: 15px; border-radius: 8px; max-width: 400px; margin: 20px auto; display: none; }
+    input { width: 100%; padding: 8px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+
+  <h1>Real-Time Ferry Operations</h1>
+  <div id="ferryList"></div>
+
+  <div id="bookBox">
+    <h2>Book Your Ticket</h2>
+    <input id="name" placeholder="Enter Your Name">
+    <button onclick="confirmBook()">Confirm Booking</button>
+  </div>
+
+  <button onclick="admin()" class="admin-btn">Admin Panel</button>
+  <div id="adminBox"></div>
+
+<script>
+let ferries = [
+  {id:1, name:"Andhra Express", from:"Vizag", to:"Chennai", time:"08:00 AM", price:1200, seats:50, status:"On Time"},
+  {id:2, name:"Coastal Queen", from:"Chennai", to:"Vizag", time:"03:00 PM", price:1500, seats:30, status:"Delayed"}
+];
+let selectedId = null;
+
+function showFerries() {
+  let html = "";
+  for(let f of ferries) {
+    html += `<div class="card">
+      <h3>${f.name}</h3>
+      <p><b>Route:</b> ${f.from} to ${f.to}</p>
+      <p><b>Time:</b> ${f.time} | <b>Price:</b> ₹${f.price}</p>
+      <p><b>Seats Left:</b> ${f.seats}</p>
+      <p><b>Status:</b> <span class="${f.status=='On Time'?'green':'red'}">${f.status}</span></p>
+      <button onclick="book(${f.id})">Book Now</button>
+    </div>`;
+  }
+  document.getElementById("ferryList").innerHTML = html;
+}
+
+setInterval(() => {
+  ferries.forEach(f => { if(f.seats > 0) f.seats-- });
+  showFerries();
+}, 10000);
+
+function book(id) {
+  selectedId = id;
+  document.getElementById("bookBox").style.display = "block";
+}
+
+function confirmBook() {
+  let name = document.getElementById("name").value;
+  if(name == "") { alert("Please enter name"); return; }
+  alert("Booking Confirmed for " + name);
+  document.getElementById("bookBox").style.display = "none";
+  document.getElementById("name").value = "";
+}
+
+function admin() {
+  let html = "";
+  for(let f of ferries) {
+    html += `<div class="card">${f.name} - ${f.status} 
+      <button onclick="toggle(${f.id})" style="background:orange">Change Status</button>
+    </div>`;
+  }
+  document.getElementById("adminBox").innerHTML = html;
+}
+
+function toggle(id) {
+  let f = ferries.find(x => x.id == id);
+  f.status = f.status == "On Time" ? "Delayed" : "On Time";
+  showFerries();
+  admin();
+}
+
+showFerries(); // This starts everything
+</script>
+
+</body>
+</html>
